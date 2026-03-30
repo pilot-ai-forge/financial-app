@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceFlow - Test Suite</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            padding: 40px;
+        }
+
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #667eea;
+        }
+
+        .test-suite {
+            background: #16213e;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .test-suite h2 {
+            color: #764ba2;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .test-item {
+            background: #0f3460;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .test-info h3 {
+            color: #eee;
+            margin-bottom: 5px;
+        }
+
+        .test-info p {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .test-status {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .test-status.pass {
+            background: rgba(46, 204, 113, 0.2);
+            color: #2ecc71;
+        }
+
+        .test-status.fail {
+            background: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+        }
+
+        .test-status.pending {
+            background: rgba(243, 156, 18, 0.2);
+            color: #f39c12;
+        }
+
+        .run-tests-btn {
+            display: block;
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .run-tests-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .run-tests-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .summary {
+            background: #16213e;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .summary h2 {
+            color: #764ba2;
+            margin-bottom: 20px;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .stat-box {
+            background: #0f3460;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-box .number {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-box .label {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .stat-box.total .number { color: #667eea; }
+        .stat-box.passed .number { color: #2ecc71; }
+        .stat-box.failed .number { color: #e74c3c; }
+        .stat-box.pending .number { color: #f39c12; }
+
+        .console-output {
+            background: #0a0a0a;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .console-output h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .console-line {
+            padding: 5px 0;
+            border-bottom: 1px solid #222;
+        }
+
+        .console-line.success { color: #2ecc71; }
+        .console-line.error { color: #e74c3c; }
+        .console-line.info { color: #667eea; }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 FinanceFlow Test Suite</h1>
+
+        <button class="run-tests-btn" id="runTestsBtn" onclick="runAllTests()">
+            ▶ Run All Tests
+        </button>
+
+        <div class="test-suite">
+            <h2>📊 UI Component Tests</h2>
+            <div id="uiTests"></div>
+        </div>
+
+        <div class="test-suite">
+            <h2>⚙️ Functionality Tests</h2>
+            <div id="functionalityTests"></div>
+        </div>
+
+        <div class="test-suite">
+            <h2>📈 Data Tests</h2>
+            <div id="dataTests"></div>
+        </div>
+
+        <div class="summary">
+            <h2>📋 Test Summary</h2>
+            <div class="summary-stats">
+                <div class="stat-box total">
+                    <div class="number" id="totalTests">0</div>
+                    <div class="label">Total Tests</div>
+                </div>
+                <div class="stat-box passed">
+                    <div class="number" id="passedTests">0</div>
+                    <div class="label">Passed</div>
+                </div>
+                <div class="stat-box failed">
+                    <div class="number" id="failedTests">0</div>
+                    <div class="label">Failed</div>
+                </div>
+                <div class="stat-box pending">
+                    <div class="number" id="pendingTests">0</div>
+                    <div class="label">Pending</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="console-output">
+            <h3>Console Output</h3>
+            <div id="consoleOutput"></div>
+        </div>
+    </div>
+
+    <script>
+        // Test Results Storage
+        const testResults = {
+            ui: [],
+            functionality: [],
+            data: []
+        };
+
+        // Console Logger
+        function logToConsole(message, type = 'info') {
+            const consoleOutput = document.getElementById('consoleOutput');
+            const line = document.createElement('div');
+            line.className = `console-line ${type}`;
+            line.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            consoleOutput.appendChild(line);
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        }
+
+        // Test Runner
+        function runTest(name, testFn, category) {
+            return new Promise((resolve) => {
+                logToConsole(`Running test: ${name}`, 'info');
+                try {
+                    const result = testFn();
+                    if (result) {
+                        testResults[category].push({ name, status: 'pass' });
+                        logToConsole(`✓ ${name} - PASSED`, 'success');
+                    } else {
+                        testResults[category].push({ name, status: 'fail' });
+                        logToConsole(`✗ ${name} - FAILED`, 'error');
+                    }
+                } catch (error) {
+                    testResults[category].push({ name, status: 'fail', error: error.message });
+                    logToConsole(`✗ ${name} - ERROR: ${error.message}`, 'error');
+                }
+                resolve();
+            });
+        }
+
+        // UI Tests
+        async function runUITests() {
+            const tests = [
+                {
+                    name: 'Header is visible',
+                    test: () => {
+                        const header = document.querySelector('header');
+                        return header && header.offsetHeight > 0;
+                    }
+                },
+                {
+                    name: 'Logo is displayed',
+                    test: () => {
+                        const logo = document.querySelector('.logo');
+                        return logo && logo.textContent.includes('Finance');
+                    }
+                },
+                {
+                    name: 'Balance card is visible',
+                    test: () => {
+                        const balance = document.querySelector('.balance-card');
+                        return balance && balance.offsetHeight > 0;
+                    }
+                },
+                {
+                    name: 'Transaction list is rendered',
+                    test: () => {
+                        const transactions = document.querySelectorAll('.transaction-item');
+                        return transactions.length > 0;
+                    }
+                },
+                {
+                    name: 'Budget items are displayed',
+                    test: () => {
+                        const budgets = document.querySelectorAll('.budget-item');
+                        return budgets.length > 0;
+                    }
+                },
+                {
+                    name: 'Investment list is rendered',
+                    test: () => {
+                        const investments = document.querySelectorAll('.investment-item');
+                        return investments.length > 0;
+                    }
+                },
+                {
+                    name: 'Chart bars are visible',
+                    test: () => {
+                        const bars = document.querySelectorAll('.chart-bar');
+                        return bars.length === 7;
+                    }
+                },
+                {
+                    name: 'Savings goals are displayed',
+                    test: () => {
+                        const goals = document.querySelectorAll('.goal-item');
+                        return goals.length > 0;
+                    }
+                },
+                {
+                    name: 'Quick action buttons exist',
+                    test: () => {
+                        const buttons = document.querySelectorAll('.action-btn');
+                        return buttons.length === 4;
+                    }
+                }
+            ];
+
+            for (const test of tests) {
+                await runTest(test.name, test.test, 'ui');
+            }
+        }
+
+        // Functionality Tests
+        async function runFunctionalityTests() {
+            const tests = [
+                {
+                    name: 'sendMoney function exists',
+                    test: () => typeof sendMoney === 'function'
+                },
+                {
+                    name: 'requestMoney function exists',
+                    test: () => typeof requestMoney === 'function'
+                },
+                {
+                    name: 'payBills function exists',
+                    test: () => typeof payBills === 'function'
+                },
+                {
+                    name: 'addTransaction function exists',
+                    test: () => typeof addTransaction === 'function'
+                },
+                {
+                    name: 'updateBalance function exists',
+                    test: () => typeof updateBalance === 'function'
+                },
+                {
+                    name: 'showNotification function exists',
+                    test: () => typeof showNotification === 'function'
+                },
+                {
+                    name: 'renderTransactions function exists',
+                    test: () => typeof renderTransactions === 'function'
+                },
+                {
+                    name: 'renderBudgets function exists',
+                    test: () => typeof renderBudgets === 'function'
+                },
+                {
+                    name: 'renderInvestments function exists',
+                    test: () => typeof renderInvestments === 'function'
+                },
+                {
+                    name: 'renderChart function exists',
+                    test: () => typeof renderChart === 'function'
+                },
+                {
+                    name: 'renderGoals function exists',
+                    test: () => typeof renderGoals === 'function'
+                }
+            ];
+
+            for (const test of tests) {
+                await runTest(test.name, test.test, 'functionality');
+            }
+        }
+
+        // Data Tests
+        async function runDataTests() {
+            const tests = [
+                {
+                    name: 'Transactions array has data',
+                    test: () => Array.isArray(transactions) && transactions.length > 0
+                },
+                {
+                    name: 'Budgets array has data',
+                    test: () => Array.isArray(budgets) && budgets.length > 0
+                },
+                {
+                    name: 'Investments array has data',
+                    test: () => Array.isArray(investments) && investments.length > 0
+                },
+                {
+                    name: 'Spending data array has data',
+                    test: () => Array.isArray(spendingData) && spendingData.length > 0
+                },
+                {
+                    name: 'Goals array has data',
+                    test: () => Array.isArray(goals) && goals.length > 0
+                },
+                {
+                    name: 'Transaction amounts are numbers',
+                    test: () => transactions.every(t => typeof t.amount === 'number')
+                },
+                {
+                    name: 'Budget limits are positive',
+                    test: () => budgets.every(b => b.limit > 0)
+                },
+                {
+                    name: 'Investment values are positive',
+                    test: () => investments.every(i => i.value > 0)
+                },
+                {
+                    name: 'Goal targets are greater than current',
+                    test: () => goals.every(g => g.target >= g.current)
+                },
+                {
+                    name: 'Balance is formatted correctly',
+                    test: () => {
+                        const balance = document.getElementById('totalBalance');
+                        return balance && balance.textContent.includes('$');
+                    }
+                }
+            ];
+
+            for (const test of tests) {
+                await runTest(test.name, test.test, 'data');
+            }
+        }
+
+        // Update Summary
+        function updateSummary() {
+            const allTests = [...testResults.ui, ...testResults.functionality, ...testResults.data];
+            const total = allTests.length;
+            const passed = allTests.filter(t => t.status === 'pass').length;
+            const failed = allTests.filter(t => t.status === 'fail').length;
+            const pending = allTests.filter(t => t.status === 'pending').length;
+
+            document.getElementById('totalTests').textContent = total;
+            document.getElementById('passedTests').textContent = passed;
+            document.getElementById('failedTests').textContent = failed;
+            document.getElementById('pendingTests').textContent = pending;
+        }
+
+        // Render Test Results
+        function renderTestResults(containerId, tests) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = tests.map(test => `
+                <div class="test-item">
+                    <div class="test-info">
+                        <h3>${test.name}</h3>
+                        ${test.error ? `<p>Error: ${test.error}</p>` : ''}
+                    </div>
+                    <div class="test-status ${test.status}">
+                        ${test.status.toUpperCase()}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Run All Tests
+        async function runAllTests() {
+            const btn = document.getElementById('runTestsBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Running Tests...';
+
+            logToConsole('Starting test suite...', 'info');
+            logToConsole('================================', 'info');
+
+            // Clear previous results
+            testResults.ui = [];
+            testResults.functionality = [];
+            testResults.data = [];
+
+            // Run tests
+            await runUITests();
+            await runFunctionalityTests();
+            await runDataTests();
+
+            // Render results
+            renderTestResults('uiTests', testResults.ui);
+            renderTestResults('functionalityTests', testResults.functionality);
+            renderTestResults('dataTests', testResults.data);
+
+            // Update summary
+            updateSummary();
+
+            logToConsole('================================', 'info');
+            logToConsole('Test suite completed!', 'success');
+
+            btn.disabled = false;
+            btn.textContent = '▶ Run All Tests';
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            logToConsole('Test suite initialized', 'info');
+            logToConsole('Click "Run All Tests" to start', 'info');
+        });
+    </script>
+</body>
+</html>
